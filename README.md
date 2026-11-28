@@ -1,21 +1,27 @@
-# Reservasi Ruangan Meeting (APK)
+# Ballroom (APK)
 
 Aplikasi Android (Capacitor, satu file HTML) untuk reservasi ruangan meeting tim marketing.
 
 ## Fitur
 - Cek ketersediaan ruangan: sekarang, harian (grid per 30 menit), dan rentang tanggal.
+  Di tampilan harian, tiap kegiatan otomatis diberi warna berbeda (kegiatan yang memakai beberapa ruangan berbagi satu warna; garis-garis = menunggu persetujuan), dilengkapi daftar kegiatan hari itu.
 - Reservasi dengan deteksi bentrok (jeda antar kegiatan ikut dikunci di server), jam operasional, kapasitas, jeda antar kegiatan, tamu, dan paket konsumsi.
-- Ubah/jadwal ulang reservasi, reservasi berulang (setiap hari berurutan atau setiap minggu, 2 sampai 12 kali) dan batalkan seri.
-- Pengingat 15 menit sebelum kegiatan (notifikasi lokal di HP pemesan).
-- Alur persetujuan, check-in, selesai lebih awal; status otomatis (tidak hadir, dibatalkan, selesai).
+- Tambah Kamar di form reservasi (seperti Tambah Konsumsi): pilih kamar dari Master Kamar, isi jumlah kamar dan jumlah malam; biaya = kamar × malam × harga per malam. Muncul di daftar, detail, laporan rekap, dan ekspor CSV.
+- Pencarian di daftar reservasi dan di pilihan tamu; kolom keterangan pada reservasi; data tamu memuat No. Identitas (tidak boleh kembar). Di daftar tamu ada tombol WhatsApp di sisi kanan yang langsung membuka chat ke nomor telepon tamu (nomor 08xx, +62, atau 62 otomatis disesuaikan).
+- Edit/jadwal ulang reservasi (tombol berikon pensil), reservasi berulang (setiap hari berurutan atau setiap minggu, 2 sampai 12 kali) dan batalkan seri.
+- Notifikasi lokal (bisa diatur per jenis di Pengaturan Fitur): ringkasan check-in hari ini (setiap hari 06.00), ringkasan check-in 7 hari ke depan (setiap Minggu 06.00), "Segera check-in" dan "Segera check-out" 30 menit sebelum kegiatan (ke pemesan). Ikon lonceng di header Beranda membuka daftar yang sama di dalam aplikasi.
+- Alur persetujuan oleh approver/admin. Status pelaksanaan (Check-in, No Show, Tidak Hadir, Check-out, Batalkan) diperbarui **manual** oleh staf yang membuat reservasi; tidak ada perubahan status otomatis. No Show dan Tidak Hadir melepas jadwal sehingga ruangan bisa dipesan lagi.
 - Role: `admin`, `approver`, `staf`, `manajer` (manajer hanya melihat).
-- Data master (ruangan, tamu, user, kategori, tipe kegiatan, paket), riwayat tamu, laporan bulanan dengan ekspor CSV.
+- Data master (ruangan, tamu, user, kategori, tipe kegiatan, paket, kamar), riwayat tamu, laporan bulanan dengan ekspor CSV.
 - Backup dan restore data (JSON), tombol Back Android.
 - Mode online opsional (Firebase Realtime Database): banyak HP berbagi data real-time dan slot jam dikunci di server.
 
+## Login pertama
+`admin` / `admin123`. Aplikasi **memaksa mengganti sandi** ini saat pertama masuk. Sandi disimpan dengan PBKDF2.
+
 ## Membuat APK di GitHub
 1. Buat repository baru, unggah seluruh isi folder ini (termasuk folder `.github`).
-2. **Uji cepat:** tab *Actions* > *Build APK (debug)* > *Run workflow*, lalu unduh artifact `reservasi-ruangan-debug-apk`.
+2. **Uji cepat:** tab *Actions* > *Build APK (debug)* > *Run workflow*, lalu unduh artifact `ballroom-debug-apk`.
    APK debug berganti tanda tangan di tiap build, jadi tidak bisa menimpa versi sebelumnya.
 3. **Untuk dibagikan:** ikuti bagian Rilis APK di bawah.
 
@@ -24,6 +30,17 @@ Aplikasi Android (Capacitor, satu file HTML) untuk reservasi ruangan meeting tim
 2. Di GitHub: *Settings > Secrets and variables > Actions*, buat 4 secret: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (nilainya dicetak oleh skrip).
 3. Beri tag: `git tag v1.0.0 && git push origin v1.0.0`. Atau *Actions > Release APK (signed) > Run workflow* dan isi nomor versi.
 4. APK muncul di halaman **Releases**, tinggal dibagikan tautannya. Repository publik: siapa pun bisa mengunduh. Repository privat: hanya anggota.
+
+## Update APK dari dalam aplikasi
+Aplikasi mengecek **GitHub Releases** repository ini (harus publik). Alur: cek versi, unduh APK, buka layar instal Android; pengguna tetap menekan **Instal** dan mengizinkan "Instal aplikasi tidak dikenal" satu kali.
+- Rilis versi baru seperti biasa (`git tag v1.1.0 && git push origin v1.1.0`). Nomor tag harus lebih besar dari versi terpasang, dan keystore harus sama.
+- Alamat repository terisi otomatis oleh workflow. Admin dapat menggantinya di Akun > tombol gerigi > Sumber Pembaruan.
+- Cek otomatis saat aplikasi dibuka, atau manual lewat Akun > Cek pembaruan. Keduanya bisa dimatikan di Pengaturan Fitur.
+- Untuk update wajib (tombol Nanti disembunyikan), tulis `[wajib]` di deskripsi Release.
+- Bila pemasangan langsung gagal, aplikasi membuka tautan APK lewat browser sebagai cadangan.
+
+## Server bawaan
+Aplikasi otomatis terhubung ke server Firebase yang tertanam di `www/index.html` (konstanta `DEF`) saat pertama dibuka, sehingga pengguna tidak perlu mengisi URL dan kode. Tidak ada menu untuk mengganti atau memutus server di aplikasi; untuk mengganti server, ubah konstanta `DEF` lalu rilis versi baru. Rules Firebase harus memakai kode yang sama (lihat SETUP_SINKRONISASI.md).
 
 ## Memasang di HP
 Unduh APK dari Releases, buka, izinkan "Instal dari sumber tidak dikenal" bila diminta. Untuk update, pasang APK versi baru di atas yang lama (data tetap, selama tanda tangan sama).
@@ -36,8 +53,9 @@ Seluruh aplikasi ada di `www/index.html`. Untuk mencoba di komputer: `cd www && 
 Folder `android/` dibuat otomatis oleh workflow (`npx cap add android`) dan tidak disimpan di repo.
 
 ## Batasan yang diketahui
+- Karena status tidak berubah otomatis, reservasi yang lupa di-update tetap mengunci slotnya (dan muncul peringatan di Reservasi Saya) sampai pembuatnya, atau Admin sebagai cadangan, memperbarui statusnya.
 - Role dicek di aplikasi, bukan di server; Firebase dengan kode rahasia cocok untuk tim kecil yang saling percaya.
-- Pengingat berupa notifikasi lokal (tanpa internet). Belum ada notifikasi push saat aplikasi tertutup, misalnya "pengajuan baru" untuk approver; itu butuh Firebase Cloud Messaging dan server.
+- Notifikasi dijadwalkan di HP (tanpa internet) untuk 7 hari ke depan setiap kali aplikasi dibuka atau data berubah. Bila aplikasi tidak dibuka lebih dari seminggu, notifikasi berhenti sampai dibuka lagi, dan reservasi baru dari HP lain baru masuk ke jadwal setelah aplikasi menerima datanya. Belum ada notifikasi push saat aplikasi tertutup, misalnya "pengajuan baru" untuk approver; itu butuh Firebase Cloud Messaging dan server.
 - Reservasi hanya dalam satu hari (jam operasional tidak melewati tengah malam). Kegiatan multi-hari dibuat lewat reservasi berulang "setiap hari".
 - Jam aplikasi disamakan dengan jam server Firebase bila rules mengizinkan `_ts`; zona waktu tetap zona HP.
 - Target Android SDK mengikuti Capacitor 6 (SDK 34): cocok untuk dibagikan langsung, belum memenuhi syarat terbaru Google Play.

@@ -1,0 +1,99 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "reservasi_2026": {
+      ".read": "auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak'",
+      "login": {
+        "$n": {
+          ".read": true,
+          ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'",
+          ".validate": "newData.isNumber()"
+        }
+      },
+      "uid": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      },
+      "u": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'",
+        "$id": {
+          ".write": "((auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin') || ((auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/uid/'+auth.uid).val() == $id && newData.child('role').val() == data.child('role').val() && newData.child('aktif').val() == data.child('aktif').val() && newData.child('username').val() == data.child('username').val() && newData.child('au').val() == data.child('au').val() && newData.child('av').val() == data.child('av').val())"
+        }
+      },
+      "instansi": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() != 'manajer'"
+      },
+      "rsv": {
+        ".indexOn": [
+          "tgl",
+          "inst"
+        ],
+        ".write": "auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak'"
+      },
+      "lock": {
+        ".write": "auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak'"
+      },
+      "_ts": {
+        ".write": "auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak'"
+      },
+      "ruangan": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      },
+      "kat": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      },
+      "tipe": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      },
+      "paket": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      },
+      "kamar": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      },
+      "cfg": {
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'"
+      }
+    },
+    "lisensi": {
+      ".read": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'",
+      ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'",
+      "$app": {
+        "cfg": {
+          ".read": true
+        },
+        "dev": {
+          "$id": {
+            ".read": true,
+            ".validate": "$id.length >= 12 && $id.length <= 40",
+            "s": {
+              ".write": "!data.exists() && newData.val() === 'trial'",
+              ".validate": "newData.val() === 'trial' || newData.val() === 'active' || newData.val() === 'off'"
+            },
+            "t0": {
+              ".write": "!data.exists() && newData.val() === now",
+              ".validate": "newData.isNumber()"
+            },
+            "seen": {
+              ".write": "newData.val() === now",
+              ".validate": "newData.isNumber()"
+            },
+            "n": {
+              ".write": "!data.exists()",
+              ".validate": "newData.isString() && newData.val().length < 40"
+            },
+            "exp": {
+              ".validate": "newData.isNumber()"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length < 100"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
