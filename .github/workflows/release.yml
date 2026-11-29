@@ -51,6 +51,10 @@ jobs:
       - run: npx cap add android
       - name: Izin notifikasi Android
         run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Izin pasang APK dan alamat repo pembaruan
+        run: |
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i "s#__REPO__#$GITHUB_REPOSITORY#" www/index.html
       - name: Ikon dan splash screen
         continue-on-error: true
         run: npx capacitor-assets generate --android
@@ -68,17 +72,17 @@ jobs:
           test -n "$APK" || { echo "::error::APK release tidak ditemukan"; exit 1; }
           mkdir -p out
           "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS --out "out/reservasi-ruangan-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --print-certs "out/reservasi-ruangan-v$VERSION.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS --out "out/ballroom-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "out/ballroom-v$VERSION.apk"
           rm -f "$RUNNER_TEMP/release.jks"
       - uses: actions/upload-artifact@v4
         with:
-          name: reservasi-ruangan-release
+          name: ballroom-release
           path: out/
       - name: Buat GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          name: Reservasi Ruangan v${{ env.VERSION }}
+          name: Ballroom v${{ env.VERSION }}
           files: out/*.apk
           generate_release_notes: true
