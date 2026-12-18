@@ -2,18 +2,19 @@
    cfg.auto = {ci:<waktu aktif>, co:<waktu aktif>, ok:1}. Hanya reservasi yang mulai
    setelah waktu aktif yang diproses, agar data lama tidak berubah sendiri. */
 function autoCfg(){return cfgm().auto||{}}
+var AUTO_GRACE=60; /* menit: jeda sebelum sistem bertindak, memberi waktu user menekan tombol sendiri */
 function autoRun(){
   if(!ME||ME.role==='manajer'||!db.rsv)return;
   var a=autoCfg();if(!a.ci&&!a.co)return;
-  var t0=today(),n=nowm(),ch=[];
+  var now=Date.now()+OFF,g=AUTO_GRACE*60000,ch=[]; /* OFF = selisih jam server */
   db.rsv.forEach(function(r){
-    var st=new Date(r.tgl+'T'+r.mulai+':00').getTime(),o=0;
-    var lewatMulai=r.tgl<t0||(r.tgl===t0&&n>=tm(r.mulai)),lewatSelesai=r.tgl<t0||(r.tgl===t0&&n>=tm(r.selesai));
-    if(r.status==='Disetujui'&&a.ci&&st>=a.ci&&lewatMulai){r.status='Berlangsung';r.riw.push({t:Date.now(),oleh:'Sistem',ket:'Check-in otomatis'});o=1}
-    if(r.status==='Berlangsung'&&a.co&&st>=a.co&&lewatSelesai){r.status='Selesai';r.riw.push({t:Date.now(),oleh:'Sistem',ket:'Check-out otomatis'});o=1}
-    if(o)ch.push(r)});
+    var st=new Date(r.tgl+'T'+r.mulai+':00').getTime(),en=new Date(r.tgl+'T'+r.selesai+':00').getTime();
+    var s0=r.status,n0=(r.riw||[]).length;
+    if(r.status==='Disetujui'&&a.ci&&st>=a.ci&&now>=st+g){r.status='Berlangsung';r.riw.push({t:Date.now(),oleh:'Sistem',ket:'Check-in otomatis'})}
+    if(r.status==='Berlangsung'&&a.co&&st>=a.co&&now>=en+g){r.status='Selesai';r.riw.push({t:Date.now(),oleh:'Sistem',ket:'Check-out otomatis'})}
+    if(r.status!==s0)ch.push({r:r,s0:s0,n0:n0})});
   if(!ch.length)return;
-  save();ch.forEach(function(r){put('rsv',r)});refresh()}
+  save();ch.forEach(function(c){stat(c.r,c.s0,c.n0,0,1)});refresh()}
 setInterval(autoRun,30000);
 setTimeout(autoRun,4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)autoRun()});

@@ -20,11 +20,40 @@ function unlockPw(){var m=document.querySelector('.mo.lock');if(m)m.remove()}
 function base(){return SY.u+'/'+SY.k}
 async function api(p,m,b,h){var t=await tok();if(!t)throw 0;return fetch(base()+p+'.json?auth='+encodeURIComponent(t),{method:m||'GET',headers:Object.assign({'Content-Type':'application/json'},h||{}),body:b===undefined?undefined:JSON.stringify(b)})}
 function saveQ(){localStorage.setItem('rsvq',JSON.stringify(Q))}
-function send(m,p,b){if(!SY)return;Q.push({m:m,p:p,b:b});saveQ();flushQ()}
-async function flushQ(){if(FQ||!SY)return;FQ=1;try{while(Q.length){var q=Q[0],r=await api(q.p,q.m,q.b);if(r.status===403){Q.shift();saveQ();toast('Perubahan ditolak server (tidak punya izin)');continue}if(!r.ok&&r.status!==404)throw 0;Q.shift();saveQ()}}catch(e){setOn(false)}FQ=0}
+function send(m,p,b,g){if(!SY)return;Q.push({m:m,p:p,b:b,g:g});saveQ();flushQ()}
+/* Perubahan status reservasi diantre sebagai operasi bersyarat (dari -> ke), bukan PUT penuh. */
+function stat(r,s0,n0,sel,au){if(!SY)return'';var g=uid();Q.push({m:'OP',p:'/rsv/'+r.id,g:g,b:{dari:s0,ke:r.status,sel:sel||'',au:au?1:0,riw:(r.riw||[]).slice(n0)}});saveQ();flushQ();return g}
+function edt(o,ed,rb){if(!SY)return'';var g=uid(),f={};['ruangan','tgl','mulai','selesai','tipe','kat','inst','judul','ket','peserta','tamu','kons','total','kmr','totalKmr','status'].forEach(function(k){if(o[k]!==undefined)f[k]=o[k]});
+Q.push({m:'OP',p:'/rsv/'+o.id,g:g,b:{k:'edit',n:(ed.riw||[]).length,f:f,riw:o.riw.slice((ed.riw||[]).length),rb:rb||[]}});saveQ();flushQ();return g}
+async function runOp(q){var b=q.b;
+for(var i=0;i<4;i++){var r=await api(q.p,'GET',undefined,{'X-Firebase-ETag':'true'});
+if(r.status===403){toast('Perubahan ditolak server (tidak punya izin)');return'drop'}
+if(!r.ok)throw 0;var et=r.headers.get('ETag'),s=await r.json();
+if(!s){applyEv('put',q.p,null);return'drop'}
+nrm('rsv',s);
+var has=function(e){return s.riw.some(function(x){return x.t===e.t&&x.oleh===e.oleh&&x.ket===e.ket})};
+if(b.k==='edit'){
+if((b.riw||[]).length&&b.riw.every(has))return'ok';
+if(s.riw.length!==b.n){await Promise.all((b.rb||[]).map(function(k){return api('/lock/'+k,'DELETE').catch(function(){})}));applyEv('put',q.p,s);toast('Perubahan jadwal dibatalkan: reservasi sudah diubah pengguna lain. Buka lagi lalu ulangi.');return'drop'}
+Object.keys(b.f).forEach(function(k){s[k]=b.f[k]})}
+else{
+if(s.status===b.ke)return'ok';
+if(s.status!==b.dari){applyEv('put',q.p,s);if(!b.au)toast('Perubahan ke "'+b.ke+'" dibatalkan: status reservasi sudah diubah pengguna lain ('+s.status+')');return'drop'}
+s.status=b.ke;if(b.sel)s.selesai=b.sel}
+(b.riw||[]).forEach(function(e){if(!has(e))s.riw.push(e)});
+var w=await api(q.p,'PUT',s,et?{'if-match':et}:undefined);
+if(w.status===412)continue;
+if(w.status===403){toast('Perubahan ditolak server (tidak punya izin)');return'drop'}
+if(!w.ok)throw 0;return'ok'}
+throw 0}
+var FQT;
+async function flushQ(){if(FQ||!SY)return;FQ=1;try{while(Q.length){var q=Q[0];
+if(q.m==='OP'){var o=await runOp(q);Q.shift();if(o==='drop')Q=Q.filter(function(x){return x.g!==q.g});saveQ();continue}
+var r=await api(q.p,q.m,q.b);if(r.status===403){Q.shift();saveQ();toast('Perubahan ditolak server (tidak punya izin)');continue}if(r.status===400){Q.shift();saveQ();continue}if(!r.ok&&r.status!==404)throw 0;Q.shift();saveQ()}}catch(e){if(e!==0)setOn(false);clearTimeout(FQT);FQT=setTimeout(function(){if(AU)flushQ()},15000)}FQ=0}
 function put(k,o){send('PUT','/'+k+'/'+o.id,o)}
 function lockKeys(r,from){var j=+(item('ruangan',r.ruangan)||{}).jeda||0,a=[],i=Math.max(Math.floor(tm(r.mulai)/30),from||0),e=Math.ceil((tm(r.selesai)+j)/30);for(;i<e;i++)a.push(r.ruangan+'_'+r.tgl+'_'+i);return a}
-function unlock(r,from){lockKeys(r,from).forEach(function(k){send('DELETE','/lock/'+k)})}
+function unlock(r,from,g){unlockKeys(lockKeys(r,from),g)}
+function unlockKeys(ks,g){ks.forEach(function(k){send('DELETE','/lock/'+k,undefined,g)})}
 async function lockAll(o){if(!SY)return 1;var got=[],res=1;
 try{for(var k of lockKeys(o)){var r=await api('/lock/'+k,'PUT',o.id,{'if-match':'null_etag'});
 if(r.status===412){var h=await(await api('/lock/'+k)).json(),hr=item('rsv',h);if(h===o.id)continue;if(hr&&REL.indexOf(hr.status)>-1){r=await api('/lock/'+k,'PUT',o.id)}else{res=0;break}}
