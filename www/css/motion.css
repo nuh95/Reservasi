@@ -1,0 +1,48 @@
+/* Motion premium. Lima aturan:
+   1 Easing  ease-out        2 Stagger 50 ms/item     3 Press 0.96 + spring
+   4 Durasi  200-300 ms      5 Origin dari tombol
+   Token ada di tokens.css. Animasi masuk hanya jalan saat tampilan berganti (#app.enter). */
+
+/* 3. PRESS: turun cepat (ease-out), lepas dengan spring */
+.btn,.sm,.ic,.nav button,.seg button,.pf,.pr,.fab,.wa,.hd button,
+.sum>div[onclick],.card[onclick]{
+  transition:transform var(--d3) var(--spring),background-color var(--d1) var(--ease-out),box-shadow var(--d1) var(--ease-out),opacity var(--d1) var(--ease-out),color var(--d1) var(--ease-out)}
+.btn:active,.sm:active,.ic:active,.nav button:active,.seg button:active,.pf:active,.pr:active,.wa:active,.hd button:active,
+.sum>div[onclick]:active,.card[onclick]:active,
+.fab.mn:active,.fab:not(.mi):active{
+  transform:scale(var(--press));transition-duration:var(--d1);transition-timing-function:var(--ease-out)}
+.fd.open .fab.mi:active{transform:translateY(calc(var(--n)*-60px - 8px)) scale(var(--press));transition-duration:var(--d1);transition-timing-function:var(--ease-out);transition-delay:0s}
+.btn:active{filter:brightness(.96)}
+.gt .k0[onclick],.gt .k2[onclick]{transition:filter var(--d1) var(--ease-out)}
+.gt .k0[onclick]:active,.gt .k2[onclick]:active{filter:brightness(.93)}
+
+/* 1,2,4. MASUK: tiap item naik 12px sambil memudar, jeda 50 ms per item (--i diisi motion.js) */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pill{from{transform:scaleX(.5);opacity:0}to{transform:none;opacity:1}}
+#app.enter .hd{animation:fade var(--d2) var(--ease-out) backwards}
+#app.enter .nav button.on i{animation:pill var(--d3) var(--ease-out) backwards}
+#app.enter [data-mi]{animation:rise var(--d2) var(--ease-out) backwards;animation-delay:calc(var(--i,0)*var(--stagger))}
+/* backwards (bukan both): setelah selesai, transform dilepas supaya :active tetap bekerja */
+
+/* 5. OVERLAY dari tombol: transform-origin diisi motion.js dari titik tekan */
+@keyframes sheet-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes pop-in{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:none}}
+@keyframes sheet-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
+@keyframes pop-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.75)}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes veil-out{from{opacity:1}to{opacity:0}}
+.mo{animation:veil-in var(--d1) var(--ease-out) backwards}
+.mo>div{animation:sheet-in var(--d3) var(--ease-out) backwards}
+.mo.mc>div{animation-name:pop-in;animation-duration:var(--d2)}
+.gh{animation:veil-out var(--d1) var(--ease-out) forwards}
+.gh>div{animation:sheet-out var(--d1) var(--ease-out) forwards}
+.gh.mc>div{animation-name:pop-out}
+.ldo{animation:veil-in var(--d1) var(--ease-out) backwards}
+.ldo>span{animation:pop-in var(--d2) var(--ease-out) backwards}
+
+/* Aksesibilitas: hormati "kurangi animasi" */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .spn{animation-duration:1.6s!important;animation-iteration-count:infinite!important}
+}

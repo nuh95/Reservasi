@@ -5,7 +5,7 @@
 3. Salin Database URL dari halaman Data, misalnya `https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app`.
 4. Tab Rules, ganti seluruh isinya dengan isi file `firebase-rules.json` (ada di folder ini), lalu Publish. Rules ini memakai Firebase Authentication dan sudah memuat `.indexOn` untuk `rsv`. Ganti `reservasi_2026` di seluruh file bila Anda memakai kode lain (sama dengan `DEF.k` di `www/index.html`).
 
-5. Isi `DEF.u` (URL) dan `DEF.k` (kode) di `www/index.html` dengan URL dan kode yang sama dengan Rules, lalu rilis APK. Semua HP otomatis terhubung saat pertama dibuka; tidak ada menu untuk mengganti server di aplikasi.
+5. Isi `DEF.u` (URL) dan `DEF.k` (kode) di `www/js/sync/firebase.js` dengan URL dan kode yang sama dengan Rules, lalu rilis APK. Semua HP otomatis terhubung saat pertama dibuka; tidak ada menu untuk mengganti server di aplikasi.
 6. Login pertama dengan akun admin awal, lalu segera ganti sandi di menu Akun dan buat akun untuk pengguna lain.
 
 Catatan keamanan: pembacaan data butuh login akun aktif, dan penulisan dibatasi oleh Rules menurut peran. Data master, daftar user, dan akun hanya bisa diubah admin; instansi tidak bisa diubah manajer; user biasa hanya bisa mengubah datanya sendiri (peran, status aktif, dan username tidak bisa diganti sendiri). Node `login` bisa dibaca tanpa login karena dipakai untuk mencari akun saat masuk. Hash sandi (PBKDF2) tersimpan di database, jadi akses admin perlu dijaga.

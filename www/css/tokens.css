@@ -1,0 +1,30 @@
+/* Design tokens: warna, bentuk, bayangan, dan token motion.
+   Semua nilai motion dipakai ulang di motion.css dan komponen lain. */
+:root{
+  /* Warna */
+  --p:#1e3a8a;--p2:#2563eb;--p3:#1d4ed8;
+  --bg:#f3f5fa;--c:#fff;--t:#0b1226;--m:#64708a;--b:#e4e8f0;
+  --g:#16a34a;--r:#dc2626;--y:#f59e0b;--o:#ea580c;--pu:#7c3aed;
+
+  /* Bentuk & bayangan */
+  --rad:16px;--rad-s:12px;
+  --sh1:0 1px 2px #0b12260a,0 4px 14px -6px #0b122624;
+  --sh2:0 2px 4px #0b122610,0 14px 32px -12px #0b122638;
+  --ring:0 0 0 4px #2563eb22;
+
+  /* Motion
+     1. Easing   : ease-out (cepat di awal, mengendap halus)
+     2. Stagger  : 50 ms per item
+     3. Press    : skala 0.96 + spring saat dilepas
+     4. Durasi   : 200-300 ms
+     5. Origin   : animasi overlay keluar dari tombol yang ditekan (lihat js/ui/motion.js) */
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --d1:200ms;--d2:250ms;--d3:300ms;
+  --stagger:50ms;
+  --press:.96;
+}
+/* Spring sungguhan (damped spring, overshoot kecil) untuk WebView modern */
+@supports (transition-timing-function:linear(0,1)){
+  :root{--spring:linear(0,.289 4.2%,.745 8.3%,1.038 12.5%,1.126 16.7%,1.096 20.8%,1.038 25%,.998 29.2%,.984 33.3%,.987 37.5%,.995 41.7%,1 45.8%,1.002 50%,1.002 54.2%,1.001 58.3%,1 62.5%,1)}
+}

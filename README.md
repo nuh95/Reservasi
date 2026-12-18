@@ -1,6 +1,6 @@
 # Ballroom (APK)
 
-Aplikasi Android (Capacitor, satu file HTML) untuk reservasi ruangan meeting tim marketing.
+Aplikasi Android (Capacitor, HTML/CSS/JS modular tanpa bundler) untuk reservasi ruangan meeting tim marketing.
 
 ## Fitur
 - Cek ketersediaan ruangan: sekarang, harian (grid per 30 menit), dan rentang tanggal.
@@ -40,7 +40,7 @@ Aplikasi mengecek **GitHub Releases** repository ini (harus publik). Alur: cek v
 - Bila pemasangan langsung gagal, aplikasi membuka tautan APK lewat browser sebagai cadangan.
 
 ## Server bawaan
-Aplikasi otomatis terhubung ke server Firebase yang tertanam di `www/index.html` (konstanta `DEF`) saat pertama dibuka, sehingga pengguna tidak perlu mengisi URL dan kode. Tidak ada menu untuk mengganti atau memutus server di aplikasi; untuk mengganti server, ubah konstanta `DEF` lalu rilis versi baru. Rules Firebase harus memakai kode yang sama (lihat SETUP_SINKRONISASI.md).
+Aplikasi otomatis terhubung ke server Firebase yang tertanam di `www/js/sync/firebase.js` (konstanta `DEF`) saat pertama dibuka, sehingga pengguna tidak perlu mengisi URL dan kode. Tidak ada menu untuk mengganti atau memutus server di aplikasi; untuk mengganti server, ubah konstanta `DEF` lalu rilis versi baru. Rules Firebase harus memakai kode yang sama (lihat SETUP_SINKRONISASI.md).
 
 ## Memasang di HP
 Unduh APK dari Releases, buka, izinkan "Instal dari sumber tidak dikenal" bila diminta. Untuk update, pasang APK versi baru di atas yang lama (data tetap, selama tanda tangan sama).
@@ -49,7 +49,7 @@ Unduh APK dari Releases, buka, izinkan "Instal dari sumber tidak dikenal" bila d
 Lihat [SETUP_SINKRONISASI.md](SETUP_SINKRONISASI.md). Tanpa langkah ini, data hanya ada di HP masing-masing (localStorage) dan hilang bila aplikasi di-uninstall. Gunakan Backup secara rutin.
 
 ## Pengembangan
-Seluruh aplikasi ada di `www/index.html`. Untuk mencoba di komputer: `cd www && python3 -m http.server 8000`, buka `http://localhost:8000`.
+Aplikasi dipecah menjadi modul CSS dan JS di `www/` (lihat bagian Struktur). Untuk mencoba di komputer: `cd www && python3 -m http.server 8000`, buka `http://localhost:8000`.
 Folder `android/` dibuat otomatis oleh workflow (`npx cap add android`) dan tidak disimpan di repo.
 
 ## Batasan yang diketahui
@@ -61,3 +61,42 @@ Folder `android/` dibuat otomatis oleh workflow (`npx cap add android`) dan tida
 - Target Android SDK mengikuti Capacitor 6 (SDK 34): cocok untuk dibagikan langsung, belum memenuhi syarat terbaru Google Play.
 
 Lisensi: MIT.
+
+## Struktur
+
+```
+www/
+  index.html            kerangka: memuat CSS dan JS sesuai urutan
+  lisensi-guard.js      penjaga lisensi
+  css/
+    tokens.css          warna, bentuk, bayangan, token motion
+    base.css            tipografi, form, tabel, tata letak
+    components.css      kartu, tombol, menu ikon, chip, grid jadwal, saklar
+    navigation.css      header, bar bawah, FAB
+    overlays.css        modal/sheet, toast, loading, layar masuk
+    motion.css          animasi masuk, press, overlay, reduced-motion
+  js/
+    core/               utils, icons, datetime, store, state, features, router
+    data/wilayah.js     provinsi dan kota
+    ui/                 motion.js, pickers.js
+    features/           auth, settings, updater, backup, notifikasi
+    sync/firebase.js    auth Firebase, antrean, kunci jadwal, stream, boot
+    views/              home, cek, baru, list, master, riwayat, rekap
+    main.js             timer, tombol back, start
+```
+
+Semua file JS adalah skrip klasik yang berbagi scope global, jadi **urutan `<script>` di `index.html` penting**: `core/*` dan `ui/motion.js` lebih dulu, lalu `views/*`, dan `main.js` paling akhir. Menambah modul baru berarti membuat file lalu mendaftarkannya di `index.html`.
+
+## Motion
+
+Nilai motion ada di `css/tokens.css` (`--ease-out`, `--spring`, `--d1..d3`, `--stagger`, `--press`) dan dipakai `css/motion.css`:
+
+| Aturan | Penerapan |
+|---|---|
+| Easing | `ease-out` untuk semua transisi dan animasi masuk |
+| Stagger | 50 ms per item (maksimal 8 item) saat tampilan berganti |
+| Press | skala 0,96 saat ditekan, kembali dengan spring |
+| Durasi | 200 sampai 300 ms |
+| Origin | modal, sheet, dan toast keluar dari tombol yang ditekan (`js/ui/motion.js`) |
+
+Animasi masuk hanya berjalan saat berpindah tampilan, bukan pada refresh otomatis. Pengguna dengan pengaturan "kurangi animasi" di HP tidak melihat animasi.
