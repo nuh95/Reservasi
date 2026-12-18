@@ -5,10 +5,10 @@
 
 /* 3. PRESS: turun cepat (ease-out), lepas dengan spring */
 .btn,.sm,.ic,.nav button,.seg button,.pf,.pr,.fab,.wa,.hd button,
-.sum>div[onclick],.card[onclick]{
+.sum>div[onclick],.card[onclick],.hn-big,.hn-ag,.hn-alert,.hn-more>summary{
   transition:transform var(--d3) var(--spring),background-color var(--d1) var(--ease-out),box-shadow var(--d1) var(--ease-out),opacity var(--d1) var(--ease-out),color var(--d1) var(--ease-out)}
 .btn:active,.sm:active,.ic:active,.nav button:active,.seg button:active,.pf:active,.pr:active,.wa:active,.hd button:active,
-.sum>div[onclick]:active,.card[onclick]:active,
+.sum>div[onclick]:active,.card[onclick]:active,.hn-big:active,.hn-ag:active,.hn-alert:active,.hn-more>summary:active,
 .fab.mn:active,.fab:not(.mi):active{
   transform:scale(var(--press));transition-duration:var(--d1);transition-timing-function:var(--ease-out)}
 .fd.open .fab.mi:active{transform:translateY(calc(var(--n)*-60px - 8px)) scale(var(--press));transition-duration:var(--d1);transition-timing-function:var(--ease-out);transition-delay:0s}

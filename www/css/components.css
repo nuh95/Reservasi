@@ -93,3 +93,18 @@ input.sw:focus-visible{box-shadow:0 0 0 3px #2563eb55}
 .tl .tt span{font-size:11.5px;white-space:nowrap}
 .tl .tk{font-size:13px;margin-top:1px;word-break:break-word}
 .tl .by{font-size:12px;color:var(--m);margin-top:1px}
+
+/* Beranda: peringatan, agenda hari ini, menu utama, dan menu lainnya. */
+.sum div{cursor:pointer}.sum div.hn-warn{border-color:#f5d98a;background:#fffbea}.sum div.hn-warn b{color:#b45309}
+.hn-alert{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:11px 14px;border-radius:14px;background:#fff7e0;border:1px solid #f5d98a;color:#7a4b00;font-size:13px;font-weight:600;cursor:pointer}
+.hn-alert b{color:#1e3a8a;white-space:nowrap}
+.hn-ag{display:flex;gap:12px;align-items:center;background:var(--c);border:1px solid #e9edf5;border-left:4px solid var(--k,#cbd5e1);border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--sh1);cursor:pointer}
+.hn-t{flex:none;text-align:center;font-variant-numeric:tabular-nums}.hn-t b{display:block;font-size:15px}.hn-t span{font-size:11.5px;color:var(--m)}
+.hn-b{flex:1;min-width:0}.hn-b b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hn-b .mu{font-size:12px}
+.hn-bg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hn-big{position:relative;display:flex;align-items:center;gap:10px;text-align:left;background:var(--c);border:1px solid #e9edf5;border-radius:16px;padding:12px;box-shadow:var(--sh1);font-family:inherit;color:var(--t)}
+.hn-big i{flex:none;display:flex;width:42px;height:42px;border-radius:13px;background:var(--k);color:#fff;align-items:center;justify-content:center}
+.hn-big b{display:block;font-size:13.5px}.hn-big span{display:block;font-size:11.5px;color:var(--m);line-height:1.25}
+.hn-big u{position:absolute;top:-6px;right:-4px;background:var(--r);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 7px;text-decoration:none;box-shadow:0 0 0 2px #fff}
+.hn-more{margin-top:14px}.hn-more>summary{list-style:none;cursor:pointer;text-align:center;padding:11px;border-radius:14px;background:var(--c);border:1px dashed #c3cde0;font-size:13px;font-weight:650;color:var(--p)}
+.hn-more>summary::-webkit-details-marker{display:none}.hn-more[open]>summary{margin-bottom:2px}

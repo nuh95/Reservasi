@@ -4,7 +4,7 @@ var Motion=(function(){
   var P={x:0,y:0,t:0},last='',timer,
       MQ=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)'),
       /* elemen yang masuk bergantian, urut sesuai posisi di halaman */
-      SEL='.lgn>*,.sum>div,.grid>.ic,.w>h2,.w>.card,.w>.seg,.w>.gw,.w>.mu,.w>.btn,#rl>.card,#ml>.card,#rwl>.card',
+      SEL='.lgn>*,.sum>div,.grid>.ic,.w>h2,.w>.card,.w>.seg,.w>.gw,.w>.mu,.w>.btn,.w>.hn-alert,.w>.hn-ag,.hn-bg>.hn-big,.w>.hn-more,#rl>.card,#ml>.card,#rwl>.card',
       MAXI=8; /* 8 x 50 ms = 400 ms: daftar panjang tidak terasa lambat */
 
   function reduced(){return !!(MQ&&MQ.matches)}
