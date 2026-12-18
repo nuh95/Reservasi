@@ -1,10 +1,10 @@
 name: Ekstrak zip update
 
 # Cara pakai:
-# 1. Upload file zip (mis. apk-reservasi-perubahan.zip) ke folder "update/" di repo, lalu commit ke main.
+# 1. Upload file zip (mis. apk-reservasi-perubahan.zip) ke folder "update/" atau langsung ke root repo, lalu commit ke main.
 # 2. Workflow ini mengekstrak isinya ke root repo (menimpa file lama), menghapus zip-nya, lalu commit dan push.
 # 3. Setelah itu workflow "Build APK (debug)" dijalankan otomatis.
-# Bisa juga dijalankan manual lewat tab Actions (isi path zip, atau kosongkan untuk memproses semua zip di update/).
+# Bisa juga dijalankan manual lewat tab Actions (isi path zip, atau kosongkan untuk memproses semua zip di update/ dan root repo).
 #
 # Catatan:
 # - Zip yang punya satu folder induk (mis. apk-reservasi/) otomatis diratakan ke root repo.
@@ -12,11 +12,11 @@ name: Ekstrak zip update
 on:
   push:
     branches: [main]
-    paths: ["update/*.zip"]
+    paths: ["update/*.zip", "*.zip"]
   workflow_dispatch:
     inputs:
       zip:
-        description: "Path zip di repo, mis. update/perubahan.zip (kosongkan = semua zip di update/)"
+        description: "Path zip di repo, mis. update/perubahan.zip (kosongkan = semua zip di update/ dan root repo)"
         required: false
         default: ""
       build:
@@ -45,16 +45,23 @@ jobs:
         env:
           ZIP_INPUT: ${{ inputs.zip }}
         run: |
-          shopt -s nullglob
-          if [ -n "$ZIP_INPUT" ]; then FILES=("$ZIP_INPUT"); else FILES=(update/*.zip); fi
+          shopt -s nullglob nocaseglob
+          if [ -n "$ZIP_INPUT" ]; then FILES=("$ZIP_INPUT"); else FILES=(update/*.zip *.zip); fi
           if [ ${#FILES[@]} -eq 0 ]; then
-            echo "Tidak ada zip untuk diproses."
+            echo "::warning::Tidak ada file .zip di folder update/ maupun root repo (cabang ${GITHUB_REF_NAME})."
+            echo "Isi root repo:"; ls -A
+            echo "Isi update/:"; ls -A update 2>/dev/null || echo "(folder update/ tidak ada)"
             echo "changed=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::Zip tidak ditemukan. Upload zip ke update/ atau root repo di cabang ini, atau isi path zip."
+              exit 1
+            fi
             exit 0
           fi
+          echo "Zip ditemukan: ${FILES[*]}"
           NAMES=""
           for f in "${FILES[@]}"; do
-            case "$f" in *.zip) ;; *) echo "::error::Bukan file zip: $f"; exit 1 ;; esac
+            case "${f,,}" in *.zip) ;; *) echo "::error::Bukan file zip: $f"; exit 1 ;; esac
             [ -f "$f" ] || { echo "::error::File tidak ditemukan: $f"; exit 1; }
             echo "== $f"
             python3 - "$f" <<'PY'
@@ -100,6 +107,7 @@ jobs:
             exit 0
           fi
           git commit -q -m "Ekstrak update:${NAMES}"
+          echo "Diekstrak:${NAMES}" >> "$GITHUB_STEP_SUMMARY"
           if ! git push; then
             git pull --rebase
             git push
