@@ -1,6 +1,6 @@
 /* Navigasi, menu, header, loading, FAB, dan render utama. */
 function can(x){var R=ME.role;return x==='adm'?R==='admin':x==='apv'?R==='admin'||R==='approver':x==='buat'?R!=='manajer':1}
-function go(v,p){if(v!=='cfg')CF=null;S.q='';if(v!=='rwt')S.rq='';readD();if(v==='baru'&&p!=='edit'&&D&&D.edit)D=null;S.v=v;S.p=p||null;S.e=null;render();window.scrollTo(0,0)}
+function go(v,p){if(v!=='cfg'){CF=null;CA=null}S.q='';if(v!=='rwt')S.rq='';readD();if(v==='baru'&&p!=='edit'&&D&&D.edit)D=null;S.v=v;S.p=p||null;S.e=null;render();window.scrollTo(0,0)}
 var MC={ruangan:['Ruangan',[['nama','Nama ruangan'],['lantai','Lantai'],['kap','Kapasitas','number'],['fas','Fasilitas'],['buka','Jam buka','time'],['tutup','Jam tutup','time'],['jeda','Jeda antar kegiatan (menit)','number'],['status','Status','select',['Aktif','Perawatan','Nonaktif']]]],
 instansi:['Perusahaan/Instansi',[['nama','Nama Perusahaan/Instansi'],['bidang','Bidang (opsional)'],['pic','Nama PIC'],['prov','Provinsi','prov'],['kota','Kota/Kabupaten','kota'],['telp','Telepon','tel']]],
 kat:['Kategori',[['nama','Nama kategori']]],tipe:['Tipe Kegiatan',[['nama','Nama tipe'],['durasi','Durasi default (menit)','number']]],

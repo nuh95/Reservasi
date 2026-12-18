@@ -10,7 +10,12 @@ Aplikasi Android (Capacitor, HTML/CSS/JS modular tanpa bundler) untuk reservasi 
 - Pencarian di daftar reservasi dan di pilihan tamu; kolom keterangan pada reservasi; data tamu memuat No. Identitas (tidak boleh kembar). Di daftar tamu ada tombol WhatsApp di sisi kanan yang langsung membuka chat ke nomor telepon tamu (nomor 08xx, +62, atau 62 otomatis disesuaikan).
 - Edit/jadwal ulang reservasi (tombol berikon pensil), reservasi berulang (setiap hari berurutan atau setiap minggu, 2 sampai 12 kali) dan batalkan seri.
 - Notifikasi lokal (bisa diatur per jenis di Pengaturan Fitur): ringkasan check-in hari ini (setiap hari 06.00), ringkasan check-in 7 hari ke depan (setiap Minggu 06.00), "Segera check-in" dan "Segera check-out" 30 menit sebelum kegiatan (ke pemesan). Ikon lonceng di header Beranda membuka daftar yang sama di dalam aplikasi.
-- Alur persetujuan oleh approver/admin. Status pelaksanaan (Check-in, No Show, Tidak Hadir, Check-out, Batalkan) diperbarui **manual** oleh staf yang membuat reservasi; tidak ada perubahan status otomatis. No Show dan Tidak Hadir melepas jadwal sehingga ruangan bisa dipesan lagi.
+- Alur persetujuan oleh approver/admin. Status pelaksanaan (Check-in, No Show, Tidak Hadir, Check-out, Batalkan) diperbarui **manual** oleh staf yang membuat reservasi, kecuali admin mengaktifkan otomatisasi (lihat bawah). No Show dan Tidak Hadir melepas jadwal sehingga ruangan bisa dipesan lagi.
+- Otomatisasi (admin, Akun > Pengaturan Fitur > Otomatisasi), semuanya mati secara bawaan:
+  - **Check-in otomatis**: reservasi Disetujui menjadi Berlangsung saat jam mulai tiba.
+  - **Check-out otomatis**: reservasi Berlangsung menjadi Selesai saat jam selesai tiba.
+  - **Reservasi staf disetujui otomatis**: reservasi baru dari role staf langsung berstatus Disetujui.
+  Check-in/check-out otomatis hanya memproses reservasi yang mulai setelah pengaturan disimpan, dan dijalankan oleh aplikasi yang sedang terbuka (tiap 30 detik, dan saat aplikasi dibuka kembali). Riwayat (Log) mencatat pelakunya sebagai "Sistem". No Show dan Tidak Hadir tetap manual.
 - Role: `admin`, `approver`, `staf`, `manajer` (manajer hanya melihat).
 - Data master (ruangan, tamu, user, kategori, tipe kegiatan, paket, kamar), riwayat tamu, laporan bulanan dengan ekspor CSV.
 - Backup dan restore data (JSON), tombol Back Android.
