@@ -1,0 +1,114 @@
+name: Ekstrak zip update
+
+# Cara pakai:
+# 1. Upload file zip (mis. apk-reservasi-perubahan.zip) ke folder "update/" di repo, lalu commit ke main.
+# 2. Workflow ini mengekstrak isinya ke root repo (menimpa file lama), menghapus zip-nya, lalu commit dan push.
+# 3. Setelah itu workflow "Build APK (debug)" dijalankan otomatis.
+# Bisa juga dijalankan manual lewat tab Actions (isi path zip, atau kosongkan untuk memproses semua zip di update/).
+#
+# Catatan:
+# - Zip yang punya satu folder induk (mis. apk-reservasi/) otomatis diratakan ke root repo.
+# - Isi .github/ di dalam zip dilewati (GITHUB_TOKEN tidak boleh mengubah workflow). Ubah file workflow lewat commit biasa.
+on:
+  push:
+    branches: [main]
+    paths: ["update/*.zip"]
+  workflow_dispatch:
+    inputs:
+      zip:
+        description: "Path zip di repo, mis. update/perubahan.zip (kosongkan = semua zip di update/)"
+        required: false
+        default: ""
+      build:
+        description: "Jalankan Build APK (debug) setelah ekstrak"
+        type: boolean
+        default: true
+
+concurrency:
+  group: extract-zip
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Ekstrak zip ke root repo
+        id: ex
+        env:
+          ZIP_INPUT: ${{ inputs.zip }}
+        run: |
+          shopt -s nullglob
+          if [ -n "$ZIP_INPUT" ]; then FILES=("$ZIP_INPUT"); else FILES=(update/*.zip); fi
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "Tidak ada zip untuk diproses."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NAMES=""
+          for f in "${FILES[@]}"; do
+            case "$f" in *.zip) ;; *) echo "::error::Bukan file zip: $f"; exit 1 ;; esac
+            [ -f "$f" ] || { echo "::error::File tidak ditemukan: $f"; exit 1; }
+            echo "== $f"
+            python3 - "$f" <<'PY'
+          import os, shutil, sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          infos = [i for i in z.infolist() if not i.is_dir() and not i.filename.startswith("__MACOSX/")]
+          tops = {i.filename.split("/")[0] for i in infos if "/" in i.filename}
+          root_files = [i for i in infos if "/" not in i.filename]
+          strip = ""
+          if len(tops) == 1 and not root_files and next(iter(tops)) not in ("www", "assets", "scripts"):
+              strip = next(iter(tops)) + "/"
+              print("Folder induk diratakan:", strip)
+          ok, skipped = 0, []
+          for i in infos:
+              rel = i.filename[len(strip):] if strip else i.filename
+              parts = rel.split("/")
+              if not rel or rel.startswith("/") or ".." in parts or rel.startswith((".git/", ".github/")):
+                  skipped.append(rel)
+                  continue
+              os.makedirs(os.path.dirname(rel) or ".", exist_ok=True)
+              with z.open(i) as src, open(rel, "wb") as dst:
+                  shutil.copyfileobj(src, dst)
+              mode = (i.external_attr >> 16) & 0o777
+              if mode:
+                  os.chmod(rel, mode)
+              ok += 1
+              print("  +", rel)
+          print("Selesai:", ok, "file diekstrak,", len(skipped), "dilewati")
+          for s in skipped:
+              print("  dilewati:", s)
+          if ok == 0:
+              sys.exit("Zip kosong atau tidak ada file yang bisa diekstrak")
+          PY
+            git rm -q -f --ignore-unmatch -- "$f"
+            NAMES="$NAMES $(basename "$f")"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -q -m "Ekstrak update:${NAMES}"
+          if ! git push; then
+            git pull --rebase
+            git push
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Jalankan Build APK (debug)
+        if: steps.ex.outputs.changed == 'true' && inputs.build != false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Push dari GITHUB_TOKEN tidak memicu workflow lain, jadi build dipicu manual di sini.
+        run: gh workflow run build-apk.yml --ref "${{ github.ref_name }}"
