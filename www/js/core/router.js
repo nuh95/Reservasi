@@ -30,5 +30,5 @@ function fabGo(k){if(k==='r'){go('baru');return}go('m:instansi');S.e='new';rende
 function render(){var a=$('app');if(!ME){unlockPw();a.innerHTML='<div class="lgn"><div class="lgb">'+I('cal',34)+'</div><h1 class="lgt">Ballroom</h1><div class="mu" style="margin-bottom:16px">Reservasi ruangan</div><div class="card"><h2 style="margin-top:0">Masuk</h2><label>Username</label><input id="lu" autocapitalize="none"><label>Kata sandi</label><input id="lp" type="password"><button class="btn" onclick="login()">Masuk</button>'+(SY?'<div class="mu" style="margin-top:12px">Server: '+(ON?'online':'offline')+'</div>':'')+'</div></div>';Motion.after(a,'login');return}
 if(!allowed(S.v))S.v='home';
 var V=({home:vHome,cek:vCek,baru:vBaru,saya:function(){return vList(0)},ajuan:function(){return vList(1)},rwt:vRwt,rekap:vRekap,akun:vAkun,cfg:vCfg})[S.v];
-var h=S.v.indexOf('m:')===0?vMaster(S.v.slice(2)):V?V():'';a.innerHTML=h+fabDial()+nav();Motion.after(a,S.v+'|'+S.p+'|'+(S.e?1:0)+'|'+S.tab);if(ME.wajibGanti)lockPw();updAuto()}
+var h=S.v.indexOf('m:')===0?vMaster(S.v.slice(2)):V?V():'';a.innerHTML=h+fabDial()+nav();Motion.after(a,S.v+'|'+S.p+'|'+(S.e?1:0)+'|'+(S.all?1:0)+'|'+S.tab);if(ME.wajibGanti)lockPw();updAuto()}
 var LF=0,LT=0;

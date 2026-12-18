@@ -16,12 +16,8 @@
 .gt .k0[onclick],.gt .k2[onclick]{transition:filter var(--d1) var(--ease-out)}
 .gt .k0[onclick]:active,.gt .k2[onclick]:active{filter:brightness(.93)}
 
-/* 1,2,4. MASUK: tiap item naik 12px sambil memudar, jeda 50 ms per item (--i diisi motion.js) */
+/* 1,2,4. MASUK: item daftar (Reservasi Saya, Semua reservasi, Persetujuan, Cek Ruangan tab Sekarang, Riwayat Instansi, daftar Master). Tiap item naik 12px sambil memudar, jeda 50 ms per item (--i diisi motion.js) */
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pill{from{transform:scaleX(.5);opacity:0}to{transform:none;opacity:1}}
-#app.enter .hd{animation:fade var(--d2) var(--ease-out) backwards}
-#app.enter .nav button.on i{animation:pill var(--d3) var(--ease-out) backwards}
 #app.enter [data-mi]{animation:rise var(--d2) var(--ease-out) backwards;animation-delay:calc(var(--i,0)*var(--stagger))}
 /* backwards (bukan both): setelah selesai, transform dilepas supaya :active tetap bekerja */
 

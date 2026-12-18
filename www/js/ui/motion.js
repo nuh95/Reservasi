@@ -4,7 +4,9 @@ var Motion=(function(){
   var P={x:0,y:0,t:0},last='',timer,
       MQ=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)'),
       /* elemen yang masuk bergantian, urut sesuai posisi di halaman */
-      SEL='.lgn>*,.sum>div,.grid>.ic,.w>h2,.w>.card,.w>.seg,.w>.gw,.w>.mu,.w>.btn,.w>.hn-alert,.w>.hn-ag,.hn-bg>.hn-big,.w>.hn-more,#rl>.card,#ml>.card,#rwl>.card',
+      SEL='#rl>.card,#ml>.card', /* daftar: Reservasi Saya, Semua reservasi, Persetujuan (#rl) dan daftar di menu Master (#ml) */
+      SEL_RWT='#rwl>.card,.w>h2~.card', /* Riwayat Instansi: daftar instansi (#rwl) dan daftar reservasi di detail instansi */
+      SEL_CEK='.w>.seg~.card', /* Cek Ruangan, tab Sekarang (kartu ruangan hari ini) */
       MAXI=8; /* 8 x 50 ms = 400 ms: daftar panjang tidak terasa lambat */
 
   function reduced(){return !!(MQ&&MQ.matches)}
@@ -32,7 +34,8 @@ var Motion=(function(){
   function after(a,key){
     if(key===last)return;last=key;
     if(reduced())return;
-    var L=a.querySelectorAll(SEL);
+    var cek=key.indexOf('cek|')===0&&/\|now$/.test(key); /* tab Harian/Rentang tidak dianimasikan */
+    var L=a.querySelectorAll(cek?SEL_CEK:key.indexOf('rwt|')===0?SEL_RWT:SEL);
     for(var i=0;i<L.length;i++){L[i].setAttribute('data-mi','');L[i].style.setProperty('--i',Math.min(i,MAXI))}
     a.classList.add('enter');
     clearTimeout(timer);timer=setTimeout(function(){a.classList.remove('enter')},1000)
