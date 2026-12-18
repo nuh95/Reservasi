@@ -21,8 +21,6 @@ Aplikasi Android (Capacitor, HTML/CSS/JS modular tanpa bundler) untuk reservasi 
 - Backup dan restore data (JSON), tombol Back Android.
 - Mode online opsional (Firebase Realtime Database): banyak HP berbagi data real-time dan slot jam dikunci di server.
 
-## Login pertama
-`admin` / `admin123`. Aplikasi **memaksa mengganti sandi** ini saat pertama masuk. Sandi disimpan dengan PBKDF2.
 
 ## Membuat APK di GitHub
 1. Buat repository baru, unggah seluruh isi folder ini (termasuk folder `.github`).
