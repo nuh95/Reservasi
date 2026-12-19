@@ -1,6 +1,6 @@
 # Ballroom (APK)
 
-Aplikasi Android (Capacitor, HTML/CSS/JS modular tanpa bundler) untuk reservasi ruangan meeting tim marketing.
+Aplikasi Android (Capacitor 8, HTML/CSS/JS modular tanpa bundler) untuk reservasi ruangan meeting tim marketing.
 
 ## Fitur
 - Cek ketersediaan ruangan: sekarang, harian (grid per 30 menit), dan rentang tanggal.
@@ -63,7 +63,7 @@ Folder `android/` dibuat otomatis oleh workflow (`npx cap add android`) dan tida
 - Notifikasi dijadwalkan di HP (tanpa internet) untuk 7 hari ke depan setiap kali aplikasi dibuka atau data berubah. Bila aplikasi tidak dibuka lebih dari seminggu, notifikasi berhenti sampai dibuka lagi, dan reservasi baru dari HP lain baru masuk ke jadwal setelah aplikasi menerima datanya. Belum ada notifikasi push saat aplikasi tertutup, misalnya "pengajuan baru" untuk approver; itu butuh Firebase Cloud Messaging dan server.
 - Reservasi hanya dalam satu hari (jam operasional tidak melewati tengah malam). Kegiatan multi-hari dibuat lewat reservasi berulang "setiap hari".
 - Jam aplikasi disamakan dengan jam server Firebase bila rules mengizinkan `_ts`; zona waktu tetap zona HP.
-- Target Android SDK mengikuti Capacitor 6 (SDK 34): cocok untuk dibagikan langsung, belum memenuhi syarat terbaru Google Play.
+- Target Android SDK 36 (Android 16) mengikuti Capacitor 8: memenuhi syarat target Google Play sejak 31 Agustus 2026. Build butuh Node 22 dan Java 21 (sudah diatur di workflow). Pembaruan lewat GitHub dan izin pasang APK tetap hanya cocok untuk dibagikan sebagai APK, bukan lewat Play Store.
 
 Lisensi: MIT.
 
