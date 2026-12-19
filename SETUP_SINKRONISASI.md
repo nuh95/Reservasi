@@ -8,7 +8,7 @@
 5. Isi `DEF.u` (URL) dan `DEF.k` (kode) di `www/js/sync/firebase.js` dengan URL dan kode yang sama dengan Rules, lalu rilis APK. Semua HP otomatis terhubung saat pertama dibuka; tidak ada menu untuk mengganti server di aplikasi.
 6. Login pertama dengan akun admin awal, lalu segera ganti sandi di menu Akun dan buat akun untuk pengguna lain.
 
-Catatan keamanan: pembacaan data butuh login akun aktif, dan penulisan dibatasi oleh Rules menurut peran. Data master, daftar user, dan akun hanya bisa diubah admin; instansi tidak bisa diubah manajer; user biasa hanya bisa mengubah datanya sendiri (peran, status aktif, dan username tidak bisa diganti sendiri). Node `login` bisa dibaca tanpa login karena dipakai untuk mencari akun saat masuk. Hash sandi (PBKDF2) tersimpan di database, jadi akses admin perlu dijaga.
+Catatan keamanan: pembacaan data butuh login akun aktif, dan penulisan dibatasi oleh Rules menurut peran. Data master, daftar user, dan akun hanya bisa diubah admin; data perusahaan/instansi tidak bisa diubah manajer, dan hanya bisa diubah oleh pembuatnya (field `dibuat`) atau admin, jadi Rules baru wajib dipublikasikan ulang; user biasa hanya bisa mengubah datanya sendiri (peran, status aktif, dan username tidak bisa diganti sendiri). Node `login` bisa dibaca tanpa login karena dipakai untuk mencari akun saat masuk. Hash sandi (PBKDF2) tersimpan di database, jadi akses admin perlu dijaga.
 
 ## Hemat kuota (v19)
 - Aplikasi hanya menstream reservasi 30 hari terakhir dan semua yang akan datang. Riwayat Instansi dan Laporan Rekap mengambil data lama dari server saat dibuka (muncul tulisan "Memuat data lama...").

@@ -17,9 +17,9 @@ function loadShow(t){if($('ld'))return;var d=document.createElement('div');d.id=
 function loadHide(){var d=$('ld');if(d)d.remove()}
 async function drainQ(){if(!SY||!ON)return;var t=Date.now();try{await flushQ();while(FQ&&Date.now()-t<20000)await new Promise(function(r){setTimeout(r,100)})}catch(e){}}
 async function withLoad(fn,lb){if(LB)return;LB=1;var tm=setTimeout(function(){loadShow(lb)},1000);try{var r=await fn();await drainQ();return r}finally{clearTimeout(tm);loadHide();LB=0}}
-function kirim(){return withLoad(kirim0,D&&D.edit?'Menyimpan perubahan...':'Menyimpan...')}
-function msave(k){return withLoad(function(){return msave0(k)},S.e==='new'?'Menyimpan...':'Menyimpan perubahan...')}
-function chPw(ia,ib){return withLoad(function(){return chPw0(ia,ib)},'Mengganti sandi...')}
+function kirim(){var e=D&&D.edit;konf(e?'Simpan perubahan?':'Simpan reservasi?',e?'Perubahan pada reservasi ini akan disimpan.':'Reservasi baru akan disimpan.',function(){withLoad(kirim0,e?'Menyimpan perubahan...':'Menyimpan...')},'Ya, simpan')}
+function msave(k){var nw=S.e==='new';konf(nw?'Simpan data baru?':'Simpan perubahan?',nw?'Data baru akan ditambahkan.':'Perubahan data akan disimpan.',function(){withLoad(function(){return msave0(k)},nw?'Menyimpan...':'Menyimpan perubahan...')},'Ya, simpan')}
+function chPw(ia,ib){konf('Ganti kata sandi?','Kata sandi akun Anda akan diganti.',function(){withLoad(function(){return chPw0(ia,ib)},'Mengganti sandi...')},'Ya, ganti')}
 function fabDial(){if(['home','cek','saya'].indexOf(S.v)<0)return'';var it=[];
 if(can('buat')&&on('baru'))it.push(['r','Reservasi Baru','cal']);
 if(allowed('m:instansi'))it.push(['i','Tambah Perusahaan/Instansi','people']);

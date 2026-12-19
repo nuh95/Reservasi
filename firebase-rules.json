@@ -21,7 +21,10 @@
         }
       },
       "instansi": {
-        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() != 'manajer'"
+        ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() == 'admin'",
+        "$id": {
+          ".write": "(auth != null && root.child('reservasi_2026/uid/'+auth.uid).exists() && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/aktif').val() != 'Tidak') && root.child('reservasi_2026/u/'+root.child('reservasi_2026/uid/'+auth.uid).val()+'/role').val() != 'manajer' && (data.exists() ? (data.child('dibuat').val() == root.child('reservasi_2026/uid/'+auth.uid).val() && newData.child('dibuat').val() == root.child('reservasi_2026/uid/'+auth.uid).val()) : newData.child('dibuat').val() == root.child('reservasi_2026/uid/'+auth.uid).val())"
+        }
       },
       "rsv": {
         ".indexOn": [

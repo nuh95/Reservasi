@@ -13,7 +13,7 @@ Aplikasi Android (Capacitor, HTML/CSS/JS modular tanpa bundler) untuk reservasi 
 - Alur persetujuan oleh approver/admin. Status pelaksanaan (Check-in, No Show, Tidak Hadir, Check-out, Batalkan) diperbarui **manual** oleh staf yang membuat reservasi, kecuali admin mengaktifkan otomatisasi (lihat bawah). No Show dan Tidak Hadir melepas jadwal sehingga ruangan bisa dipesan lagi.
 - Otomatisasi (admin, Akun > Pengaturan Fitur > Otomatisasi), semuanya mati secara bawaan:
   - **Check-in otomatis**: reservasi Disetujui menjadi Berlangsung saat jam mulai tiba.
-  - **Check-out otomatis**: reservasi Berlangsung menjadi Selesai saat jam selesai tiba.
+  - **Check-out otomatis**: reservasi Berlangsung menjadi Selesai otomatis 1 jam 15 menit setelah jam selesai bila belum ada yang menekan Check-out.
   - **Reservasi staf disetujui otomatis**: reservasi baru dari role staf langsung berstatus Disetujui.
   Check-in/check-out otomatis hanya memproses reservasi yang mulai setelah pengaturan disimpan, dan dijalankan oleh aplikasi yang sedang terbuka (tiap 30 detik, dan saat aplikasi dibuka kembali). Riwayat (Log) mencatat pelakunya sebagai "Sistem". No Show dan Tidak Hadir tetap manual.
 - Role: `admin`, `approver`, `staf`, `manajer` (manajer hanya melihat).
@@ -21,6 +21,8 @@ Aplikasi Android (Capacitor, HTML/CSS/JS modular tanpa bundler) untuk reservasi 
 - Backup dan restore data (JSON), tombol Back Android.
 - Mode online opsional (Firebase Realtime Database): banyak HP berbagi data real-time dan slot jam dikunci di server.
 
+## Login pertama
+`admin` / `admin123`. Aplikasi **memaksa mengganti sandi** ini saat pertama masuk. Sandi disimpan dengan PBKDF2.
 
 ## Membuat APK di GitHub
 1. Buat repository baru, unggah seluruh isi folder ini (termasuk folder `.github`).

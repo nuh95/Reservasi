@@ -15,7 +15,7 @@ function canAddInst(){try{return !!ME&&allowed('m:instansi')}catch(e){return fal
 function addInst(nm){var m=document.createElement('div');m.className='mo mc';m.id='ai';m.onclick=function(e){if(e.target===m)m.remove()};
 m.innerHTML='<div role="dialog" aria-label="Tambah Perusahaan/instansi"><b style="font-size:17px">Tambah Perusahaan/instansi</b><label>Nama Perusahaan/Instansi</label><input id="f_nama" value="'+esc(nm||'')+'"><label>Bidang (opsional)</label><input id="f_bidang"><label>Nama PIC</label><input id="f_pic"><label>Provinsi</label>'+pf('prov','')+'<label>Kota/Kabupaten</label>'+pf('kota','')+'<label>Telepon</label><input id="f_telp" type="tel"><button class="btn" id="ai_s">Simpan</button><button class="btn alt" id="ai_x">Batal</button></div>';
 document.body.appendChild(m);$('ai_x').onclick=function(){m.remove()};
-$('ai_s').onclick=function(){var o={id:uid(),aktif:'Ya'};['nama','bidang','pic','prov','kota','telp'].forEach(function(f){o[f]=$('f_'+f).value.trim()});
+$('ai_s').onclick=function(){var o={id:uid(),aktif:'Ya',dibuat:ME.id,riw:[{t:Date.now(),oleh:ME.nama,ket:'Dibuat'}]};['nama','bidang','pic','prov','kota','telp'].forEach(function(f){o[f]=$('f_'+f).value.trim()});
 if(!o.nama)return toast('Nama wajib diisi');if(!o.pic)return toast('Nama PIC wajib diisi');if(PROV.indexOf(o.prov)<0)return toast('Pilih provinsi dari daftar');if(!o.kota)return toast('Isi kota/kabupaten');if(!o.telp)return toast('Telepon wajib diisi');
 if(db.instansi.some(function(x){return x.nama.toLowerCase()===o.nama.toLowerCase()}))return toast('Nama perusahaan/instansi sudah terdaftar');
 db.instansi.push(o);save();put('instansi',o);D.inst=o.id;m.remove();toast('Perusahaan/instansi ditambahkan');render()}}
